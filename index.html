@@ -221,6 +221,10 @@ section[id]{scroll-margin-top:70px}
 .contact-row img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:var(--radius);border:8px solid #fff;box-shadow:var(--shadow)}
 @media (max-width:560px){.contact-row{grid-template-columns:1fr}.contact-row img{width:200px}}
 .hp{display:none!important}
+.goal-form .falt-fel{display:flex;align-items:center;gap:8px;margin:-6px 0 0;color:#b3261e;font-size:15px;font-weight:700}
+.goal-form .falt-fel[hidden]{display:none}
+.falt-fel::before{content:"!";flex:none;width:20px;height:20px;border-radius:50%;background:#b3261e;color:#fff;font-size:14px;line-height:20px;text-align:center}
+.goal-form [aria-invalid="true"]{border-color:#b3261e;box-shadow:0 0 0 1px #b3261e}
 .form-info.ok{color:var(--g-dark);font-weight:700}.form-info.fel{color:#a3281c;font-weight:700}
 .goal-form button[disabled]{opacity:.6;cursor:wait}
 </style>
@@ -341,16 +345,16 @@ section[id]{scroll-margin-top:70px}
           <h3 class="ex-lead">Exempel: Lära sig frivändning och stöt</h3>
           <div class="nine"><figure class="step"><img src="assets/sk-1.jpg" alt="Frivändning och stöt, steg 1: Greppa stången" loading="lazy"><figcaption><b>1</b>Greppa stången</figcaption></figure><figure class="step"><img src="assets/sk-2.jpg" alt="Frivändning och stöt, steg 2: Lyft från golvet" loading="lazy"><figcaption><b>2</b>Lyft från golvet</figcaption></figure><figure class="step"><img src="assets/sk-3.jpg" alt="Frivändning och stöt, steg 3: Explodera från höften" loading="lazy"><figcaption><b>3</b>Explodera från höften</figcaption></figure><figure class="step"><img src="assets/sk-4.jpg" alt="Frivändning och stöt, steg 4: Ryck upp stången" loading="lazy"><figcaption><b>4</b>Ryck upp stången</figcaption></figure><figure class="step"><img src="assets/sk-5.jpg" alt="Frivändning och stöt, steg 5: Fånga stången" loading="lazy"><figcaption><b>5</b>Fånga stången</figcaption></figure><figure class="step"><img src="assets/sk-6.jpg" alt="Frivändning och stöt, steg 6: Gå ned i knäböj" loading="lazy"><figcaption><b>6</b>Gå ned i knäböj</figcaption></figure><figure class="step"><img src="assets/sk-7.jpg" alt="Frivändning och stöt, steg 7: Res dig" loading="lazy"><figcaption><b>7</b>Res dig</figcaption></figure><figure class="step"><img src="assets/sk-8.jpg" alt="Frivändning och stöt, steg 8: Ta sats" loading="lazy"><figcaption><b>8</b>Ta sats</figcaption></figure><figure class="step"><img src="assets/sk-9.jpg" alt="Frivändning och stöt, steg 9: Tryck upp" loading="lazy"><figcaption><b>9</b>Tryck upp</figcaption></figure></div>
         </div>
-        <form class="goal-form" data-goal-form>
+        <form class="goal-form" data-goal-form novalidate>
           <h3 data-goal-title></h3>
           <p>Berätta gärna mer om ditt mål, så tar Spirit kontakt med dig om vad du kan få hjälp med utav en PT.</p>
-          <label>Namn<input name="namn" autocomplete="name" required></label>
-          <label>Mejl (obligatoriskt)<input name="mejl" type="email" autocomplete="email" required></label>
+          <label>Namn<input name="namn" autocomplete="name" aria-describedby="fel-namn" required></label><p class="falt-fel" id="fel-namn" data-fel="namn" hidden></p>
+          <label>Mejl<input name="mejl" type="email" autocomplete="email" aria-describedby="fel-mejl" required></label><p class="falt-fel" id="fel-mejl" data-fel="mejl" hidden></p>
           <label>Telefon (valfritt)<input name="telefon" type="tel" autocomplete="tel"></label>
-          <label>Ditt mål<textarea name="text" rows="5" required></textarea></label>
+          <label>Ditt mål<textarea name="text" rows="5" aria-describedby="fel-text" required></textarea></label><p class="falt-fel" id="fel-text" data-fel="text" hidden></p>
           <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
           <button class="btn btn-primary" type="submit">Skicka till Spirit</button>
-          <p class="form-info" role="status" data-form-info>Dina uppgifter skickas till Spirit via formulärtjänsten FormSubmit och används bara för att kontakta dig.</p>
+          <p class="form-info" role="status" data-form-info></p>
         </form>
       </div>
     </div>
@@ -424,13 +428,17 @@ const $=s=>document.querySelector(s),panel=$('[data-goal-panel]'),ex=$('[data-ex
 document.querySelectorAll('[data-goal]').forEach(b=>b.addEventListener('click',()=>{goal=b.dataset.goal;document.querySelectorAll('[data-goal]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));panel.hidden=false;ex.hidden=!('specific' in b.dataset);$('[data-goal-title]').textContent=goal;panel.scrollIntoView({block:'start'})}));
 // på mobil öppnar mailto Gmail-appen, på dator öppnas Gmail i webbläsaren
 if(matchMedia('(pointer:coarse)').matches)document.querySelectorAll('[data-gmail]').forEach(a=>{a.href='mailto:spirit.b.rosenberg@gmail.com';a.removeAttribute('target')});
+const kolla=n=>{const f=gform.elements[n],v=f.value.trim(),p=$('[data-fel="'+n+'"]');
+const t=!v?{namn:'Fyll i ditt namn.',mejl:'Fyll i din mejladress, så att Spirit kan svara dig.',text:'Skriv några ord om ditt mål.'}[n]:n==='mejl'&&!/^\S+@\S+\.\S{2,}$/.test(v)?'Mejladressen ser inte rätt ut. Kontrollera den.':'';
+p.textContent=t;p.hidden=!t;f.setAttribute('aria-invalid',String(!!t));return !t};
+['namn','mejl','text'].forEach(n=>gform.elements[n].addEventListener('input',()=>{if(gform.elements[n].getAttribute('aria-invalid')==='true')kolla(n)}));
 gform.addEventListener('submit',async e=>{e.preventDefault();
 const d=new FormData(gform),btn=gform.querySelector('button'),say=(t,c)=>{info.textContent=t;info.className='form-info '+c};
-const mejl=d.get('mejl').trim();
-if(!/^\S+@\S+\.\S{2,}$/.test(mejl)){say('Skriv en giltig mejladress, så att Spirit kan svara dig.','fel');gform.elements.mejl.focus();return}
+const mejl=d.get('mejl').trim(),fel=['namn','mejl','text'].filter(n=>!kolla(n));
+if(fel.length){say('','');gform.elements[fel[0]].focus();return}
 if(location.protocol==='file:'){say('Formuläret kan bara skicka från den publicerade hemsidan, inte från filen på datorn.','fel');return}
 btn.disabled=true;btn.textContent='Skickar …';
-try{const res=await fetch('https://formsubmit.co/ajax/spirit.b.rosenberg@gmail.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+try{const res=await fetch('https://formsubmit.co/ajax/spirit.b.rosenberg@gmail.com',{method:'POST',signal:AbortSignal.timeout(20000),headers:{'Content-Type':'application/json',Accept:'application/json'},
 body:JSON.stringify({_subject:'Ny förfrågan från hemsidan: '+goal,_template:'table',_honey:d.get('_honey'),Mål:goal,Namn:d.get('namn'),email:mejl,Telefon:d.get('telefon')||'–',Meddelande:d.get('text')})});
 const svar=await res.json();if(!res.ok||String(svar.success)!=='true')throw new Error(svar.message||res.status);
 gform.reset();say('Tack! Ditt meddelande är skickat. Spirit hör av sig till dig.','ok')}
