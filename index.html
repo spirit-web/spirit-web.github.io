@@ -437,10 +437,11 @@ const d=new FormData(gform),btn=gform.querySelector('button'),say=(t,c)=>{info.t
 const mejl=d.get('mejl').trim(),fel=['namn','mejl','text'].filter(n=>!kolla(n));
 if(fel.length){say('','');gform.elements[fel[0]].focus();return}
 if(location.protocol==='file:'){say('Formuläret kan bara skicka från den publicerade hemsidan, inte från filen på datorn.','fel');return}
+if(d.get('_honey'))return; // ifyllt av robot
 btn.disabled=true;btn.textContent='Skickar …';
-try{const res=await fetch('https://formsubmit.co/ajax/spirit.b.rosenberg@gmail.com',{method:'POST',signal:AbortSignal.timeout(20000),headers:{'Content-Type':'application/json',Accept:'application/json'},
-body:JSON.stringify({_subject:'Ny förfrågan från hemsidan: '+goal,_template:'table',_honey:d.get('_honey'),Mål:goal,Namn:d.get('namn'),email:mejl,Telefon:d.get('telefon')||'–',Meddelande:d.get('text')})});
-const svar=await res.json();if(!res.ok||String(svar.success)!=='true')throw new Error(svar.message||res.status);
+try{const res=await fetch('https://api.web3forms.com/submit',{method:'POST',signal:AbortSignal.timeout(20000),headers:{'Content-Type':'application/json',Accept:'application/json'},
+body:JSON.stringify({access_key:'3f21023f-7e5f-491b-b1de-0c500c8ed0e9',subject:'Ny förfrågan från hemsidan: '+goal,from_name:'Spirit PT hemsida',Mål:goal,Namn:d.get('namn'),email:mejl,Telefon:d.get('telefon')||'–',Meddelande:d.get('text')})});
+const svar=await res.json();if(!res.ok||String(svar.success)!=='true')throw new Error(svar.message||svar.body?.message||res.status);
 gform.reset();say('Tack! Ditt meddelande är skickat. Spirit hör av sig till dig.','ok')}
 catch(err){console.error('Formulär:',err);say('Det gick inte att skicka just nu. Skriv till spirit.b.rosenberg@gmail.com eller ring 0700 55 86 95.','fel')}
 finally{btn.disabled=false;btn.textContent='Skicka till Spirit'}});
